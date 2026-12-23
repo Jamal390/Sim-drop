@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SIM DROP</title>
+<style>
+body{margin:0;background:#090d18;color:#eef4ff;font:16px system-ui;padding:20px}main{max-width:760px;margin:auto}h1{text-align:center;font-size:42px}h1 span{color:#65e6c1}.panel{background:#17233a;border:1px solid #34435d;border-radius:16px;padding:18px;margin:14px 0;text-align:center}.stats{display:flex;justify-content:space-around;gap:8px}.sim{margin:20px auto;padding:24px;width:180px;border-radius:16px;background:linear-gradient(135deg,#dce8f4,#859db9);color:#15243a;font-weight:bold}.btn{background:#65e6c1;color:#071510;border:0;border-radius:12px;padding:14px 20px;font-weight:bold;font-size:16px;margin:5px}.card{background:#202d44;border-radius:12px;padding:12px;margin:8px 0;text-align:left}.muted{color:#91a1bd}
+</style></head><body><main><h1>SIM <span>DROP</span></h1><p style="text-align:center" class="muted">Выбивай. Собирай. Улучшай.</p>
+<div class="panel stats"><div>🪙 Баланс<br><b id="coins">1000</b></div><div>📦 Карт<br><b id="count">0</b></div><div>🍀 Удача<br><b id="luck">1</b></div></div>
+<div class="panel"><h2>🎰 Автомат SIM DROP</h2><div class="sim" id="preview">SIM CARD<br><br>COLLECTOR EDITION</div><p id="result">Готов к открытию?</p><button class="btn" onclick="drop()">ВЫБИТЬ SIM · 50 🪙</button></div>
+<div class="panel"><h2>🛠️ Прокачка</h2><button class="btn" onclick="upgrade()">🍀 Улучшить удачу · <span id="cost">250</span> 🪙</button></div>
+<div class="panel"><h2>🎒 Моя коллекция</h2><div id="inventory" class="muted">Пока пусто.</div></div>
+<p class="muted" style="text-align:center;font-size:12px">Вымышленная игра. Монеты имеют только игровую ценность.</p></main>
+<script>
+const tiers=[['Обычная',50,10,30,'#b7c3d3'],['Необычная',25,40,80,'#75d99b'],['Редкая',13,100,250,'#63b9ff'],['Эпическая',7,300,700,'#c18aff'],['Легендарная',4,1000,2500,'#ffd36b'],['Мифическая',.9,5000,10000,'#ff7777'],['Секретная',.1,25000,40000,'#72f1ed']];
+const ops=[['МТС','МТС'],['МегаФон','МФ'],['Билайн','Б'],['T2','T2'],['Yota','Y'],['Ростелеком','РТ']];
+let s=JSON.parse(localStorage.getItem('simdrop_v1')||'null')||{coins:1000,cards:[],luck:0};
+function save(){localStorage.setItem('simdrop_v1',JSON.stringify(s));render()}
+function pick(){let w=tiers.map((t,i)=>t[1]*(i?1+s.luck*i*.11:Math.max(.45,1-s.luck*.07))),r=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<w.length;i++){r-=w[i];if(r<=0)return tiers[i]}return tiers[0]}
+function drop(){if(s.coins<50){result.textContent='Не хватает монет!';return}s.coins-=50;let t=pick(),o=ops[Math.floor(Math.random()*ops.length)],v=Math.floor(t[2]+Math.random()*(t[3]-t[2]));let c={id:Date.now()+Math.random(),tier:t[0],color:t[4],op:o[0],mark:o[1],value:v,serial:Math.floor(100000+Math.random()*900000)};s.cards.unshift(c);result.innerHTML='Выпала <b style="color:'+t[4]+'">'+t[0].toUpperCase()+'</b> SIM!';preview.style.background='linear-gradient(135deg,'+t[4]+',#26354d)';preview.innerHTML=o[0]+'<br><br>№'+c.serial;save()}
+function sell(id){let i=s.cards.findIndex(c=>c.id===id);if(i<0)return;s.coins+=s.cards.splice(i,1)[0].value;save()}
+function upgrade(){let cost=250+s.luck*350;if(s.coins<cost){alert('Недостаточно монет');return}s.coins-=cost;s.luck++;save()}
+function render(){coins.textContent=s.coins.toLocaleString('ru-RU');count.textContent=s.cards.length;luck.textContent=s.luck+1;document.getElementById('cost').textContent=250+s.luck*350;inventory.innerHTML=s.cards.length?s.cards.map(c=>'<div class="card"><b style="color:'+c.color+'">'+c.tier+'</b> — '+c.op+' №'+c.serial+'<br>Цена: '+c.value+' 🪙<br><button class="btn" onclick="sell('+c.id+')">Продать</button></div>').join(''):'Пока пусто.'}
+render();
+</script></body></html>
