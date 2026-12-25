@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#090d1c">
+<title>SIM DROP</title>
+<style>
+:root{--bg:#090d1c;--panel:#131a30;--text:#f4f6ff;--muted:#aab4d0;--accent:#65e8ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -10%,#25376a 0,#090d1c 48%);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+header{padding:22px 16px 14px;text-align:center}h1{font-size:clamp(34px,10vw,54px);letter-spacing:5px;margin:0;color:#fff;text-shadow:0 0 18px #42cfff,0 0 34px #665bff}header p{color:var(--muted);margin:4px 0 0}
+.stats{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:0 12px 14px}.stat{background:#121a30;border:1px solid #29395f;border-radius:12px;padding:8px 13px;font-size:14px}.stat b{color:var(--accent)}
+main{max-width:760px;margin:auto;padding:0 12px 32px}.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.tab{border:1px solid #304269;background:#111a31;color:var(--muted);padding:12px 5px;border-radius:12px;font-weight:700}.tab.active{background:#263b68;color:white;border-color:var(--accent);box-shadow:0 0 15px #35bfff44}
+.panel{background:linear-gradient(150deg,#17213b,#10172a);border:1px solid #2b3c64;border-radius:18px;padding:16px;box-shadow:0 12px 35px #0005}.hidden{display:none!important}
+.subtitle{color:var(--muted);font-size:14px;text-align:center;margin:0 0 14px}
+button{font:inherit;cursor:pointer}.primary{width:100%;border:0;border-radius:14px;padding:15px;background:linear-gradient(100deg,#13bde9,#655cff);color:white;font-size:18px;font-weight:900;letter-spacing:1px;box-shadow:0 7px 22px #287dff55}.primary:disabled{opacity:.55}
+.result-wrap{min-height:255px;display:grid;place-items:center;padding:12px 0}.sim-card{width:min(100%,360px);border-radius:18px;padding:17px;background:linear-gradient(145deg,#29385f,#11182d);border:1px solid #5b7aa9;box-shadow:0 0 25px #4ccfff33;text-align:center;position:relative;overflow:hidden}.sim-card:before{content:"";position:absolute;inset:-60% -30%;background:linear-gradient(110deg,transparent 42%,#ffffff18 50%,transparent 58%);transform:rotate(12deg);pointer-events:none}.sim-card .operator{font-weight:900;font-size:14px;letter-spacing:2px;color:var(--accent)}.sim-card .number{font-size:clamp(19px,5.5vw,25px);font-weight:900;letter-spacing:1px;margin:14px 0}.sim-card .meta{font-size:12px;color:#c3cee9;line-height:1.7}.badge{display:inline-block;padding:5px 10px;border-radius:30px;font-size:12px;font-weight:900;text-transform:uppercase;background:#26334e;margin-top:5px}
+.r-common{border-color:#8995a8}.r-uncommon{border-color:#55d88b;box-shadow:0 0 24px #36df8a33}.r-rare{border-color:#54baff;box-shadow:0 0 25px #32aaff55}.r-epic{border-color:#bd7bff;box-shadow:0 0 28px #ad52ff66}.r-legendary{border-color:#ffca55;box-shadow:0 0 30px #ffc04477}.r-mythic{border-color:#ff6acb;box-shadow:0 0 32px #ff42bd88}.r-secret{border-color:#fff;box-shadow:0 0 38px #fff,0 0 70px #8b5cff;background:linear-gradient(145deg,#30234c,#090b18)}
+.actions{display:flex;gap:8px;margin-top:12px}.secondary{flex:1;background:#202d4d;color:#eef3ff;border:1px solid #3c527e;border-radius:11px;padding:11px;font-weight:700}
+#spinStatus{min-height:22px;color:#ffd76a;text-align:center;font-weight:800;font-size:13px;margin:8px 0}
+.secret-mode{animation:darkPulse 1s infinite alternate}@keyframes darkPulse{from{background:#080916}to{background:#1b1031}}
+.list{display:grid;gap:9px}.item{background:#111a30;border:1px solid #29395e;border-radius:13px;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:8px}.item small{display:block;color:var(--muted);margin-top:4px}.item button{background:#263b68;color:white;border:1px solid #4b6698;border-radius:9px;padding:8px 10px;font-weight:700}.empty{text-align:center;color:var(--muted);padding:26px 8px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.region{padding:12px;border-radius:12px;background:#111a30;border:1px solid #29395e}.region.found{border-color:#55d88b}.region b{display:block}.region small{color:var(--muted)}
+.footer{text-align:center;color:#7886a8;font-size:11px;padding:18px 10px}.notice{font-size:12px;color:#91a1c4;text-align:center;margin-top:12px}
+h2{font-size:20px;margin:0 0 12px}.sectionline{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.sectionline span{font-size:13px;color:var(--muted)}
+@media(min-width:600px){.grid{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header><h1>SIM DROP</h1><p>Собирай. Открывай. Стань лучшим коллекционером!</p></header>
+<div class="stats">
+ <div class="stat">Баланс: <b id="balance">0</b> 🪙</div>
+ <div class="stat">SIM: <b id="total">0</b></div>
+ <div class="stat">Регионы: <b id="regionCount">0/8</b></div>
+</div>
+<main>
+ <nav class="tabs">
+  <button class="tab active" data-tab="spin">🎲 Крутить</button>
+  <button class="tab" data-tab="inventory">🎒 Инвентарь</button>
+  <button class="tab" data-tab="regions">🗺️ Регионы</button>
+ </nav>
+ <section id="spin" class="panel">
+  <p class="subtitle">Открывай виртуальные SIM-карты и собирай коллекцию.</p>
+  <div class="result-wrap" id="result"><div class="empty">Нажми «КРУТИТЬ», чтобы получить первую SIM</div></div>
+  <div id="spinStatus"></div>
+  <button id="spinBtn" class="primary">КРУТИТЬ</button>
+  <p class="notice">Игровые идентификаторы вымышлены. X означает скрытые цифры: карточки не являются настоящими телефонными номерами и не предназначены для звонков.</p>
+ </section>
+ <section id="inventory" class="panel hidden">
+  <div class="sectionline"><h2>Инвентарь</h2><span id="invCount">0 карт</span></div>
+  <div id="inventoryList" class="list"><div class="empty">Пока здесь пусто</div></div>
+ </section>
+ <section id="regions" class="panel hidden">
+  <div class="sectionline"><h2>Коллекция регионов</h2><span id="regionProgress">0/8</span></div>
+  <div id="regionGrid" class="grid"></div>
+ </section>
+ <div class="footer">SIM DROP • Виртуальная игровая коллекция • Прогресс сохраняется на этом устройстве</div>
+</main>
+<script>
+const RARITIES=[
+ {id:'common',name:'Обычная',chance:80,price:10},
+ {id:'uncommon',name:'Необычная',chance:15,price:25},
+ {id:'rare',name:'Редкая',chance:4,price:70},
+ {id:'epic',name:'Эпическая',chance:.8,price:180},
+ {id:'legendary',name:'Легендарная',chance:.18,price:500},
+ {id:'mythic',name:'Мифическая',chance:.019,price:1500},
+ {id:'secret',name:'СЕКРЕТНАЯ',chance:.001,price:5000}
+];
+const OPERATORS=['МТС','МегаФон','Билайн','Теле2','Yota'];
+const REGIONS=[
+ {name:'Москва',code:'495'},{name:'Санкт-Петербург',code:'812'},
+ {name:'Краснодарский край',code:'861'},{name:'Свердловская область',code:'343'},
+ {name:'Новосибирская область',code:'383'},{name:'Татарстан',code:'843'},
+ {name:'Нижегородская область',code:'831'},{name:'Самарская область',code:'846'}
+];
+const KEY='simDropSave_v2';
+let state={balance:0,cards:[],foundRegions:[],nextId:1};
+try{const saved=JSON.parse(localStorage.getItem(KEY));if(saved&&Array.isArray(saved.cards))state={...state,...saved};}catch(e){}
+const $=id=>document.getElementById(id);
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){$('spinStatus').textContent='Не удалось сохранить прогресс: память браузера заполнена.';}renderStats();renderInventory();renderRegions()}
+function renderStats(){$('balance').textContent=state.balance.toLocaleString('ru-RU');$('total').textContent=state.cards.length;$('regionCount').textContent=state.foundRegions.length+'/'+REGIONS.length}
+function pickRarity(){let n=Math.random()*100,s=0;for(const r of RARITIES){s+=r.chance;if(n<s)return r}return RARITIES[0]}
+function makePattern(rarity){
+ const patterns=['XXX-••-••','XXX-•7-••','XXX-88-••','XXX-77-77','XXX-99-99','XXX-00-00','XXX-12-34','XXX-43-21','XXX-11-11','XXX-33-33','XXX-44-44','XXX-78-78'];
+ if(rarity==='secret')return ['XXX-77-77','XXX-88-88','XXX-99-99','XXX-00-00','XXX-78-78'][Math.floor(Math.random()*5)];
+ if(rarity==='mythic')return ['XXX-11-11','XXX-33-33','XXX-44-44','XXX-12-34'][Math.floor(Math.random()*4)];
+ return patterns[Math.floor(Math.random()*patterns.length)];
+}
+function beautyScore(code,pattern){
+ const digits=(code+pattern).replace(/\D/g,'');let score=1;
+ const counts={};for(const d of digits)counts[d]=(counts[d]||0)+1;
+ const max=Math.max(...Object.values(counts));
+ if(max>=2)score+=1;if(max>=3)score+=2;if(max>=4)score+=2;
+ if(/0123|1234|2345|3456|4567|5678|6789/.test(digits))score+=2;
+ if(/9876|8765|7654|6543|5432|4321/.test(digits))score+=2;
+ if(/(\d)\1{2,}/.test(digits))score+=1;
+ return Math.max(1,Math.min(10,score));
+}
+function makeCard(){
+ const rarity=pickRarity(),region=REGIONS[Math.floor(Math.random()*REGIONS.length)],operator=OPERATORS[Math.floor(Math.random()*OPERATORS.length)];
+ const pattern=makePattern(rarity.id),beauty=beautyScore(region.code,pattern);
+ const serial=String(Math.floor(1000+Math.random()*9000)),series=String(Math.floor(100+Math.random()*900));
+ return {id:state.nextId++,rarity:rarity.id,rarityName:rarity.name,price:rarity.price,region:region.name,code:region.code,operator,pattern,beauty,series,serial};
+}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function duration(id){return ({common:1500,uncommon:2000,rare:3000,epic:4000,legendary:5000,mythic:6000,secret:9000})[id]}
+async function spin(){
+ const btn=$('spinBtn');if(btn.disabled)return;btn.disabled=true;
+ const card=makeCard(),ms=duration(card.rarity),isSecret=card.rarity==='secret';
+ if(isSecret)document.body.classList.add('secret-mode');
+ $('result').innerHTML='<div class="sim-card"><div class="operator">SIM DROP</div><div class="number" id="reveal">ОЖИДАНИЕ...</div><div class="meta">Создаём игровую карточку</div></div>';
+ $('spinStatus').textContent=isSecret?'НЕВЕРОЯТНОЕ ВЫПАДЕНИЕ':'Подбираем SIM-карту...';
+ const reveal=async(text,wait)=>{const el=$('reveal');if(el)el.textContent=text;await sleep(wait)};
+ await reveal('+7',Math.min(650,ms*.18));
+ await reveal('+7 ('+card.code+')',Math.min(650,ms*.18));
+ const partial=['X','XX','XXX','XXX-','XXX-'+card.pattern.slice(4,5),'XXX-'+card.pattern.slice(4,6),'XXX-'+card.pattern.slice(4,7),'XXX-'+card.pattern.slice(4)];
+ for(const p of partial){await reveal('GAME ONLY • +7 ('+card.code+') '+p,Math.max(100,Math.min(240,(ms*.5)/partial.length)))}
+ await sleep(Math.max(100,ms*.14));
+ state.cards.unshift(card);if(!state.foundRegions.includes(card.region))state.foundRegions.push(card.region);
+ save();document.body.classList.remove('secret-mode');
+ $('spinStatus').textContent=isSecret?'SECRET SIM • НЕВЕРОЯТНО!':'SIM получена!';
+ showCard(card);btn.disabled=false;
+}
+function showCard(c){
+ $('result').innerHTML=`<div class="sim-card r-${c.rarity}"><div class="operator">${escapeHtml(c.operator)}</div><div class="badge">${escapeHtml(c.rarityName)}</div><div class="number">GAME ONLY • +7 (${c.code}) ${escapeHtml(c.pattern)}</div><div class="meta">${escapeHtml(c.region)}<br>Серия: ${c.series} • Коллекционный №: ${c.serial}<br>ID коллекции: ${c.series}${c.serial}<br>Красота комбинации: ${c.beauty}/10<br>Цена продажи: ${c.price.toLocaleString('ru-RU')} 🪙</div></div>`;
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderInventory(){
+ $('invCount').textContent=state.cards.length+' карт';
+ if(!state.cards.length){$('inventoryList').innerHTML='<div class="empty">Пока здесь пусто. Открой первую SIM!</div>';return}
+ $('inventoryList').innerHTML=state.cards.map(c=>`<div class="item"><div><b>${escapeHtml(c.operator)} • ${escapeHtml(c.rarityName)}</b><small>GAME ONLY • +7 (${c.code}) ${escapeHtml(c.pattern)}<br>${escapeHtml(c.region)} • Красота ${c.beauty}/10<br>Серия ${c.series} / №${c.serial}</small></div><button data-sell="${c.id}">Продать<br>${c.price} 🪙</button></div>`).join('');
+ $('inventoryList').querySelectorAll('[data-sell]').forEach(b=>b.addEventListener('click',()=>sell(Number(b.dataset.sell))));
+}
+function sell(id){const i=state.cards.findIndex(c=>c.id===id);if(i<0)return;const [c]=state.cards.splice(i,1);state.balance+=c.price;save()}
+function renderRegions(){
+ $('regionProgress').textContent=state.foundRegions.length+'/'+REGIONS.length;
+ $('regionGrid').innerHTML=REGIONS.map(r=>{const found=state.foundRegions.includes(r.name);return `<div class="region ${found?'found':''}"><b>${found?'✅':'🔒'} ${found?escapeHtml(r.name):'Неизвестный регион'}</b><small>${found?'Региональный код: '+r.code:'Открой SIM, чтобы найти'}</small></div>`}).join('');
+}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['spin','inventory','regions'].forEach(id=>$(id).classList.toggle('hidden',id!==b.dataset.tab));if(b.dataset.tab==='inventory')renderInventory();if(b.dataset.tab==='regions')renderRegions()}));
+$('spinBtn').addEventListener('click',spin);
+renderStats();renderInventory();renderRegions();if(state.cards.length)showCard(state.cards[0]);
+</script>
+</body>
+</html>
